@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>采购审批 · Audit Agent 微信小程序交互原型</title>
+<style>
+*{box-sizing:border-box}
+:root{--fg:#172b28;--mut:#64756f;--green:#007957;--mint:#e6f6ed;--line:#dce6df;--amber:#a15c10;--pale:#f4f6f5;--h:clamp(635px,calc(100dvh - 124px),808px)}
+body{margin:0;color:var(--fg);background:#f3f6f2;font:15px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button{border:0;font:inherit;cursor:pointer;background:none;color:inherit;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #21bc8e;outline-offset:-3px}
+button:active{opacity:.72}
+svg{display:block;flex-shrink:0;width:1.25em;height:1.25em}
+.flex,.row,.center{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between}
+.center{justify-content:center}
+.grow{flex:1;min-width:0}
+.muted{color:var(--mut)}
+.green{color:var(--green)}
+.amber{color:var(--amber)}
+.red{color:#b44337}
+.top{width:min(1130px,93%);height:76px;margin:auto;border-bottom:1px solid #dbe3dd;font-size:14px}
+.wordmark{font:700 20px/1 Arial,sans-serif;letter-spacing:-.65px;gap:10px}
+.logo{color:white;background:#076147;width:32px;height:32px;border-radius:9px}
+.brandnote{border-left:1px solid #c9d4cc;color:#546760;padding-left:17px;margin-left:10px;letter-spacing:1px}
+.actions{gap:22px;font-size:13px}
+.light{display:inline-block;width:7px;height:7px;border-radius:20px;background:#10a875}
+.reset{border:1px solid #d5dfd7;padding:8px 14px;border-radius:9px;background:#fcfdfb;font-weight:600}
+#openGuide,#closeGuide{display:none}
+main{display:grid;grid-template-columns:minmax(358px,402px) minmax(390px,465px);align-items:center;justify-content:center;gap:clamp(64px,8vw,124px);padding:24px 30px}
+.phone{position:relative;isolation:isolate;width:100%;height:var(--h);padding:8px;border-radius:47px;background:#18231f;box-shadow:0 26px 56px -23px #102e2345,0 7px 16px #11271b10,inset 0 0 0 2px #56605c,inset 0 0 0 4px #121717}
+.screen{position:relative;border-radius:39px;overflow:hidden;display:flex;flex-direction:column;height:100%;background:#f3f6f5;font-size:14px;color:#1b2826}
+.status,.nav{background:#fff;flex:none}
+.status{padding:10px 26px 1px 30px;font:600 14px/1 Arial;height:33px}
+.nav{height:49px;position:relative;font-size:16px;font-weight:650;border-bottom:1px solid #e9eeeb}
+.capsule{position:absolute;right:12px;top:9px;height:31px;width:81px;border-radius:20px;border:1px solid #dae0dd;gap:9px;color:#101918}
+.capsule i{height:16px;width:1px;background:#dfe3e1}
+.back{position:absolute;left:5px;width:44px;height:44px;font-size:19px}
+#content{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dce4df transparent;padding:14px 15px 12px}
+.homebar{height:19px;flex:none;display:flex;justify-content:center;align-items:center}
+.homebar:after{content:"";height:4px;width:106px;border-radius:4px;background:#16221f}
+.hero{width:100%;text-align:left;position:relative;overflow:hidden;border-radius:18px;padding:19px 19px 21px;color:white;background:linear-gradient(110deg,#084b40,#0b654d 82%,#14785e)}
+.hero .id{font-size:12px;color:#d5f4e8;gap:6px}
+.hero h2{font-size:20px;font-weight:550;margin-top:9px;line-height:1.2}
+.hero h2 b{font:600 33px/1.1 Arial;margin-right:7px}
+.art{position:absolute;right:0;top:0;height:100%;width:43%}
+.filters{font-size:14px;color:#5a6c65;display:flex;padding:0 6px;justify-content:space-between;align-items:center;margin:4px 0 8px}
+.filters button{position:relative;height:47px;gap:5px;padding:0 4px}
+.filters small{font-size:12px;font-weight:600}
+.filters .active{color:var(--green);font-weight:700}
+.filters .active:after{content:'';position:absolute;bottom:0;left:calc(50% - 13px);width:26px;height:3px;border-radius:2px;background:currentColor}
+.box{display:block;border-radius:16px;background:white;border:1px solid #e5ece8;margin-bottom:11px;padding:16px;text-align:left;width:100%}
+.card{padding:15px 14px 12px;box-shadow:0 3px 6px #263e3103}
+.card .row{gap:9px}
+.tile{width:38px;height:38px;border-radius:11px;background:#e1f5ed;color:#008564;font-size:17px;flex-shrink:0}
+.tile.monitor{background:#eaf0fd;color:#466ba3}
+.tile.keyboard{background:#f3edfe;color:#785fa9}
+.tile.camera{background:#fff2d9;color:#906617}
+.name{font-size:15px;font-weight:650;letter-spacing:-.35px}
+.cost{font:650 16.5px/1.4 Arial;letter-spacing:-.35px;white-space:nowrap}
+.sub{font-size:12px;color:#6d7a75;margin-top:3px;font-weight:400;line-height:1.6}
+.note{font-size:12.5px;line-height:1.5;border-top:1px solid #edf1ef;margin-top:12px;padding-top:10px}
+.note .flex{gap:5px}
+.more.green{color:var(--green);font-weight:600;font-size:14px;margin:0 auto 11px;background:#ddf1e7;padding:8px 12px;border-radius:11px;width:100%}
+.more{font-size:12px;color:#64786f;margin:13px auto 2px;text-align:center;gap:6px;min-height:32px}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+.empty svg{margin:0 auto 12px;font-size:26px}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:#e5f6ee;color:var(--green);white-space:nowrap}
+.pill.amber{background:#fff3df;color:#965404}
+.pill.muted{background:#edf0ef;color:#5c6b65}
+.pill.red{color:#a34237;background:#fff0ec}
+.detail h2{font-size:18px}
+.big{font-size:27px;letter-spacing:-.7px;line-height:1.3;font-weight:650;margin:15px 0 3px}
+.big span{font-size:13px;color:var(--mut);font-weight:400;letter-spacing:0;margin-left:9px}
+.tip{background:#edf7f1;color:#09614c;padding:10px 11px;border-radius:10px;font-size:13px;line-height:1.65;margin-top:12px}
+.tip.amber{color:#8c5210;background:#fff6e7}
+.box h3,.box summary{font-size:14px;font-weight:650}
+.box p{font-size:13.5px;color:#3c5049;margin-top:7px;line-height:1.7}
+.data{display:grid;grid-template-columns:78px 1fr;gap:9px;font-size:13px;margin-top:12px}
+.data>span:nth-child(odd){color:var(--mut)}
+.data>span:nth-child(even){text-align:right;overflow-wrap:anywhere}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] summary svg:last-child{transform:rotate(90deg)}
+details[open] summary{margin-bottom:12px}
+summary .flex{gap:6px}
+.quote{margin-top:7px;padding:9px 12px;background:#f5f7f6;border-radius:9px;font-size:13px;white-space:pre-line}
+#foot:not(:empty){background:#fff;border-top:1px solid #dfe7e3;display:flex;gap:10px;padding:12px 16px 5px}
+#foot:not(:empty)+.homebar{background:white}
+.btn{border-radius:11px;background:var(--green);color:white;font-weight:600;padding:11px 14px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;flex:1.8;line-height:1.5}
+.btn.secondary{background:#edf2ef;color:#284239;flex:1}
+.btn.reject{background:#fff4f0;color:#ac473b;flex:1}
+.btn.danger{background:#b34636}
+.btn.full{width:100%;margin-top:17px}
+.mask{position:absolute;z-index:3;inset:0;display:flex;align-items:end;background:rgba(12,29,24,.39)}
+.sheet{position:relative;width:100%;max-height:95%;overflow:auto;border-radius:23px 23px 0 0;background:#fff;padding:22px 20px 28px}
+.sheet h2{font-size:18px;margin-bottom:13px}
+.sheet .data{margin:15px 0;font-size:14px}
+.sheet p{font-size:14px;line-height:1.7}
+.close{position:absolute;top:15px;right:14px;width:34px;height:34px;background:#f2f5f4;border-radius:50%}
+.sheet .row{margin-top:20px}
+.sheet .quote{padding:13px;line-height:1.7}
+.outcome{text-align:center;padding:8px 0 15px}
+.outcome svg{width:42px;height:42px;margin:0 auto 6px}
+.outcome h2{font-size:21px}
+.welcome{text-align:center;padding:37px 12px}
+.welcome .logo{margin:0 auto 18px;width:55px;height:55px;font-size:25px;border-radius:18px}
+.welcome p{margin:10px auto 20px;font-size:14px;max-width:260px;color:var(--mut)}
+.guide{position:relative;padding:0 0 6px}
+.kicker{font-size:13px;letter-spacing:1.2px;font-weight:650;color:var(--green);gap:9px}
+.guide h1{font-size:clamp(32px,3vw,42px);font-weight:700;letter-spacing:-1.5px;line-height:1.35;margin:12px 0}
+.lead{color:#5d7068;line-height:1.8;font-size:15px}
+.label{font-size:13px;font-weight:600;letter-spacing:.4px;color:#596d63}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:25px 0 15px;gap:4px;padding:4px;background:#e4ebe5;border-radius:12px}
+.tabs button{height:40px;font-size:14px;letter-spacing:-.3px;color:#576b61;font-weight:500;border-radius:9px}
+.tabs .active{background:#fff;color:#135a42;box-shadow:0 1px 4px #24412d12;font-weight:700}
+.guidebox{border:1px solid #dae5db;background:#fff;padding:22px 24px;border-radius:20px;box-shadow:0 5px 15px #37584004}
+.guidebox h2{font-size:18px;margin-bottom:8px;letter-spacing:-.25px}
+.guidebox p{font-size:14px;color:#5d6d65;line-height:1.8;min-height:51px}
+.guidebox .btn{font-size:14px;margin-top:17px;justify-content:space-between;padding:12px 16px}
+.guidebox .btn small{font-size:12px;color:#daf4e9}
+.statusbar{margin:22px 0 11px}
+.statusbar button{color:#486359;font-size:12px;gap:5px}
+.live{display:grid;grid-template-columns:1fr 1fr;gap:0 25px;border-top:1px solid #dce5dd}
+.datum{padding:11px 0 10px;border-bottom:1px solid #dce5dd;display:flex;flex-direction:column;gap:3px}
+.datum span{color:#6b7b73;font-size:12px}
+.datum b{font-size:14px;font-weight:600}
+.hint{font-size:13px;color:#53685d;gap:7px;margin-top:16px;align-items:flex-start;min-height:41px}
+.hint svg{margin-top:2px}
+@media(hover:hover){.btn:hover{filter:brightness(.94)}.card:hover,.reset:hover{border-color:#9cb9ac}.tabs button:hover{color:#034d36}.hero:hover{filter:brightness(1.07)}}
+@media(min-width:861px) and (max-height:820px){
+.top{height:59px}
+main{padding:16px 32px}
+:root{--h:clamp(628px,calc(100dvh - 92px),728px)}
+.phone{width:383px;justify-self:center}
+.guide h1{font-size:33px;margin:8px 0}.tabs{margin:16px 0 12px}.guidebox{padding:17px 20px}.statusbar{margin-top:15px}
+.hero{padding:15px 17px}.hero h2{margin-top:6px}.card{padding:12px 13px 10px}.note{margin-top:9px;padding-top:9px}
+.filters{margin:1px 0 4px}.status{height:28px}.nav{height:46px}.homebar{height:16px}
+}
+@media(max-width:860px){
+body{background:#edf2ee}
+main{grid-template-columns:minmax(320px,410px);padding:12px;gap:0}
+.top{height:55px;width:min(94%,460px);border:0}
+.wordmark{font-size:17px;gap:6px}.logo{width:28px;height:28px}
+.brandnote,.actions .local{display:none}
+#openGuide,#closeGuide{display:flex}
+#openGuide{color:#076c50;font-size:13px;gap:3px;font-weight:600;padding:8px 2px}
+.actions{gap:12px}.reset{padding:7px 10px;font-size:12px}
+.phone{height:calc(100dvh - 80px);max-height:840px;min-height:468px}
+.guide{display:none;position:fixed;inset:0;z-index:6;background:#0a201c70;align-items:end;justify-content:center}
+.guide.open{display:flex}
+.guideinner{position:relative;background:#f5f7f3;border-radius:22px 22px 0 0;padding:20px 16px calc(14px + env(safe-area-inset-bottom));max-height:93dvh;overflow:auto;width:min(100%,470px)}
+.guide h1{font-size:23px;margin-top:6px;margin-bottom:6px}.lead{font-size:13px}
+.tabs{margin:14px 0 10px;gap:2px}.tabs button{font-size:13px;height:37px}
+.guidebox{padding:15px 16px}.guidebox h2{font-size:16px}.guidebox p{font-size:13px;min-height:0}
+.statusbar{margin:16px 0 8px}
+.hint{min-height:0}
+}
+@media(max-width:475px){
+body{background:var(--pale)}
+.top{background:#e5eee8;padding:0 13px;width:100%;height:47px}
+main{display:block;padding:0}
+.phone{padding:0;border-radius:0;width:100%;box-shadow:none;height:calc(100dvh - 47px);max-height:none}
+.screen{border-radius:0}.status,.homebar{display:none}
+#foot:not(:empty){padding-bottom:calc(11px + env(safe-area-inset-bottom))}
+.top{white-space:nowrap}
+.wordmark{font-size:15px}.logo{width:25px;height:25px}
+}
+@media(max-width:370px){
+.actions{gap:8px}.reset{width:33px;height:33px;justify-content:center;padding:0}.reset span{display:none}
+
+#content{padding:12px 10px}.card{padding:12px 11px}.card .row{gap:6px}.tile{width:32px;height:32px}.name{font-size:14px}.cost{font-size:14px}.note{font-size:12px}
+.btn{padding:10px}.capsule{width:72px;gap:6px}
+}
+</style>
+</head>
+<body>
+<header class="top row">
+ <div class="flex"><span class="wordmark flex"><span id="brand" class="logo center"></span>Audit Agent</span><span class="brandnote">微信小程序原型</span></div>
+ <div class="actions flex"><span class="local muted flex"><i class="light"></i>本地演示 · 虚构数据</span><button id="openGuide" data-act="guide"></button><button class="reset flex" data-act="reset" id="reset" aria-label="重置演示"></button></div>
+</header>
+<main>
+ <section class="phone" aria-label="交互式手机界面">
+  <div class="screen">
+   <div class="status row" aria-hidden="true">9:41<svg viewBox="0 0 70 14" style="width:69px;height:14px" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="4.6" y="6" width="3" height="7" rx="1"/><rect x="9.2" y="4" width="3" height="9" rx="1"/><rect x="13.8" y="1" width="3" height="12" rx="1"/><path d="M22 5q8-8 17 0l-2 2q-6-6-13 0m1.5 1.3q5-5 10 0l-2 2q-3-3-6 0M29 11.5q1.5-1.5 3 0L30.5 14z"/><rect x="44" y="1.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".7"/><rect x="46" y="3.5" width="18" height="7" rx="1.5"/><rect x="67.5" y="5.5" width="2" height="4" rx="1"/></svg></div>
+   <div class="nav center" id="nav"></div>
+   <div id="content"></div>
+   <div id="foot"></div><div class="homebar"></div><div id="overlay"></div>
+  </div>
+ </section>
+ <aside id="guide" class="guide" aria-label="演示场景">
+  <div class="guideinner">
+   <button id="closeGuide" data-act="hide" class="close center" aria-label="收起演示面板">✕</button>
+   <div class="kicker flex"><i class="light"></i>负责人端 &nbsp;/&nbsp; 交互原型</div>
+   <h1>采购审批助手</h1>
+   <p class="lead">申请临时改了金额，还能按旧价批准吗？<br>直接点手机里的申请，或选择场景，跟着提示操作。</p>
+   <div id="tabs" class="tabs"></div>
+   <div id="steps"></div>
+   <div id="progress" aria-live="polite"></div>
+  </div>
+ </aside>
+</main>
+<script>
+
+"use strict";
+const Audit=(()=>{
+ const scenarios=[
+  {name:'正常审批',id:1042,title:'核对一笔软件续订',text:'陈一宁把订阅从 5 席改到 8 席。核对每席报价和邮件原文，再决定是否批准全年 ¥11,520 的费用。'},
+  {name:'数量变更',id:1042,title:'旧页面还能提交吗？',text:'先打开 5 席的旧申请，再模拟员工改成 8 席。手机仍显示旧金额，试着按旧金额提交一次。'},
+  {name:'补充材料',id:1041,title:'两台显示器，报价怎么算？',text:'员工只写了报价 ¥1,200.55。先请他明确这是单价还是总价，再根据回信核对两台的费用。'},
+  {name:'通知异常',id:1042,title:'审批成功，邮件却断线了',text:'模拟保存决定后邮件连接中断。观察已记录的决定和待核实的发送结果，避免重复审批或发信。'}
+ ];
+ const ready='待审批',missing='需补件',waiting='等回复';
+ function software(v){
+  const old=v===2;
+  return {id:1042,name:'设计软件订阅',by:'陈一宁',mail:'chen@example.invalid',icon:'layers',v,time:'09:36',amount:old?'7,200':'11,520',state:ready,why:'设计组日常制图',spec:old?'5 席 · 12 个月':'8 席 · 12 个月',formula:`¥120 / 席 / 月 × ${old?5:8} 席 × 12 个月`,
+   note:old?'材料齐全，可审批':'5 席 → 8 席，全年增加 ¥4,320',
+   delta:old?'':'第 2 版为 5 席，全年 ¥7,200。最新回信增加 3 席，单价和期限不变。',
+   insight:old?'已核对每席月价、席位和订阅期限，材料齐全。':'按每席每月 ¥120 计费。请核对新增 3 席是否都需要全年订阅。',
+   letters:['申请续订设计软件，用于制图。共 5 席，订阅 12 个月，每席每月 120 元。',...(old?[]:['改成8席'])]};
+ }
+ function monitor(fixed=false){
+  return {id:1041,name:'27 英寸显示器',by:'周屿',mail:'zhou@example.invalid',icon:'monitor',v:fixed?4:2,time:'09:12',amount:fixed?'2,401.10':'',state:fixed?ready:missing,why:'设计组校色',spec:'27 英寸 · 2 台',formula:fixed?'¥1,200.55 / 台 × 2 台':'¥1,200.55 · 报价口径不明',
+   note:fixed?'已补齐单价，合计 ¥2,401.10':'需补件 · 报价是单价还是总价？',
+   insight:fixed?'已确认报价为每台单价，两台预计共 ¥2,401.10。':'来信没有说明报价覆盖几台。请先向申请人确认，暂缓批准。',
+   question:'请补充采购申请 #1041（27 英寸显示器）的材料。报价 1,200.55 元是每台单价，还是两台合计？',
+   letters:['申请购买 2 台 27 英寸显示器用于设计校色，报价 1200.55 元。',...(fixed?['是每台 1200.55 元，两台。']:[])]};
+ }
+ function device(id,name,by,icon,amount,spec,why,formula,letter,extra={}){
+  return {id,name,by,mail:`design${id}@example.invalid`,icon,v:2,time:'昨天',amount,state:ready,why,spec,formula,note:'材料齐全，可审批',insight:'已核对数量、用途、规格和费用口径，材料齐全。',letters:[letter],...extra};
+ }
+ function initial(scene=0){
+  const rows=[
+   software(scene===1?2:4),monitor(),
+   device(1040,'无线键盘','何越','keyboard','798','87 键 · 2 把','工位设备更新','¥399 / 把 × 2 把','申请 2 把 87 键无线键盘，每把 399 元，更新工位设备。',{time:'08:50'}),
+   device(1039,'会议摄像头','季安','camera','1,680','4K · 1 台','远程评审','¥1,680 / 台 × 1 台','远程评审需要一台 4K 会议摄像头，报价 1680 元。',{state:'暂停批准',note:'收到撤回请求，请到网页核对',insight:'员工在回信中提出撤回。请在负责人网页核实申请人意图，当前暂停批准。',letters:['远程评审需要一台 4K 会议摄像头，报价 1680 元。','这笔先取消。']}),
+   device(1038,'移动硬盘','周屿','drive','','2 TB · 2 块','项目归档','材料正在核对','项目归档需要两块 2 TB 移动硬盘，每块 650 元。',{state:'审查中',v:1,insight:'正在核对申请材料和计费口径，审查完成后才能决定。',note:'正在审查，请稍后查看'}),
+   device(1037,'数位板','陶清','monitor','1,299','中号 · 1 块','插画绘制','¥1,299 / 块 × 1 块','申请 1 块中号数位板用于插画，单价 1299 元。',{decision:'已批准',notice:'已发送'}),
+   device(1036,'外接键盘','顾云','keyboard','550','全尺寸 · 1 把','工位替换','¥550 / 把 × 1 把','工位替换，全尺寸外接键盘 1 把，报价 550 元。',{decision:'已驳回',notice:'已发送'})
+  ];
+  return {rows,scene,tab:0,view:null,modal:'',bound:true,log:'演示使用虚构数据，切换场景会重置进度。不会发送邮件。'};
+ }
+ function group(r){return r.decision?2:[ready,missing].includes(r.state)?0:1}
+ function update(s,row){return {...s,rows:s.rows.map(r=>r.id===row.id?row:r)}}
+ function live(s){return s.rows.find(r=>r.id===(s.view?.id||scenarios[s.scene].id))}
+ function act(s,a,value){
+  if(a==='reset')return initial();
+  if(a==='scenario')return initial(Number(value));
+  if(a==='again')return initial(s.scene);
+  if(a==='bind')return {...s,bound:true,modal:'',log:'已模拟绑定设计部负责人林澄。'};
+  if(!s.bound)return s;
+  if(a==='account')return {...s,modal:'account'};
+  if(a==='unbind')return {...s,modal:'',bound:false,view:null,tab:0,log:'未绑定时，不展示申请数据。'};
+  if(a==='close')return {...s,modal:''};
+  if(a==='tab')return {...s,tab:Number(value),view:null,modal:''};
+  const r=live(s), v=s.view;
+  if(a==='home')return {...s,view:null,tab:v?group(r):s.tab,modal:''};
+  if(a==='open'||a==='refresh'){
+   const item=a==='refresh'?r:s.rows.find(i=>i.id===Number(value));
+   return {...s,view:item,modal:'',tab:group(item),log:a==='refresh'?'已载入最新材料，请重新核对金额。':`当前为 #${item.id} 第 ${item.v} 版。${item.decision?'审批决定已经记录。':'展开“原文与制度”可查看审批依据。'}`};
+  }
+  if(!v)return s;
+  if(a==='change'&&r.id===1042&&r.v===2&&!r.decision){
+   return {...update(s,software(4)),log:'后台已完成新一轮审查。手机仍停在第 2 版，尝试提交旧金额。'};
+  }
+  if(a==='reply'&&r.id===1041&&r.state===waiting&&!r.decision){
+   const fixed={...monitor(true),follow:true};
+   return {...update(s,fixed),view:fixed,tab:0,modal:'',log:'已模拟收到“是每台 1200.55 元，两台。”并完成审查。可以核对新总额了。'};
+  }
+  if(a==='help')return {...s,modal:'help'};
+  if(r.decision)return s;
+  if(['approve','reject','ask'].includes(a)){
+   if((a==='approve'&&v.state!==ready)||(a==='ask'&&v.state!==missing)||(a==='reject'&&group(v)!==0))return s;
+   return {...s,modal:a,log:'确认前可取消。邮件内容和收件人均为演示数据。'};
+  }
+  if(a!=='confirm'||!['approve','reject','ask'].includes(s.modal))return s;
+  if(r.v!==v.v||r.state!==v.state)return {...s,modal:'conflict',log:'旧版提交已被拦截。没有记录审批决定，也没有生成结果通知。'};
+  if(s.modal==='ask'){
+   const sent={...r,state:waiting,follow:true,note:'已发补件邮件，等待员工回复',insight:'补件邮件已模拟发出，等待员工说明报价口径。收到回信并重新审查后可继续办理。'};
+   return {...update(s,sent),view:sent,tab:1,modal:'',log:'已模拟发送补件邮件。点击“模拟员工回信”继续。'};
+  }
+  const unknown=s.scene===3&&r.id===1042;
+  const decided={...r,decision:s.modal==='approve'?'已批准':'已驳回',notice:unknown?'待核实':'已发送'};
+  return {...update(s,decided),view:decided,tab:2,modal:'',log:unknown?'决定已保存。请在网页核实发送记录，不能直接重发。':'审批已记录，结果邮件已模拟发送。返回工作台可在“已决定”中查看。'};
+ }
+ return {act,initial,group,live,scenarios};
+})();
+
+</script>
+<script>
+
+const $=id=>document.getElementById(id);
+const glyphs={
+ logo:'<path d="M5 5h14v15H5z M9 5V3h6v2 M9 12l2 2 4-5"/>',
+ layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+ monitor:'<rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/>',
+ keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M6 12h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M8 15h8"/>',
+ camera:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>',
+ drive:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 17h6"/>',
+ next:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',
+ arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ refresh:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ change:'<path d="M2 17 9 10l4 4 8-9m-7 0h7v7"/>',
+ warn:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.3"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>',
+ spark:'<path d="M10 4q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9ZM19 2v6m-3-3h6"/>',
+ time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.1"/>',
+ more:'<g fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2.3"/><circle cx="12" cy="12" r="3.1"/><circle cx="20" cy="12" r="2.3"/></g>',
+ ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>'
+};
+function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[name]}</svg>`}
+const art=`<svg viewBox="0 0 160 112" class="art" fill="none" aria-hidden="true">
+<defs><linearGradient id="paper" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f4fff5"/><stop offset="1" stop-color="#a9e5c6"/></linearGradient></defs>
+<g stroke="#b0f4d3" opacity=".17"><circle cx="90" cy="57" r="57"/><circle cx="90" cy="57" r="73"/><path d="M0 109 150 16M20 18l120 92"/></g>
+<g transform="rotate(-12 80 60)"><rect x="45" y="20" width="57" height="75" rx="8" fill="#45a781" stroke="#82d4ae"/></g>
+<g transform="rotate(12 85 58)"><rect x="58" y="20" width="56" height="75" rx="8" fill="#063f37" opacity=".25"/>
+<rect x="58" y="16" width="56" height="75" rx="8" fill="url(#paper)" stroke="#e8fff2"/>
+<rect x="73" y="12" width="26" height="10" rx="4" fill="#58c699" stroke="#a3ecc4"/>
+<path d="M69 36h23m-23 10h34M69 56h28M69 66h13" stroke="#429b78" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="110" cy="77" r="20" fill="#0c5447" opacity=".2"/><circle cx="110" cy="74" r="20" fill="#6be6a3" stroke="#c3f6ce" stroke-width="2"/><path d="m101 74 6 6 12-13" stroke="#07563f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 35v10m-5-5h10m101-12v8m-4-4h8" stroke="#abf3bd" stroke-width="2" stroke-linecap="round"/></svg>`;
+$('brand').innerHTML=icon('logo');$('reset').innerHTML=icon('refresh')+'<span>重置演示</span>';
+$('openGuide').innerHTML='演示场景'+icon('next');
+
+const {act,initial,group,live,scenarios}=Audit;
+let state=initial(),guideOpen=false;
+const amount=r=>r.amount?'¥'+r.amount:'待核实';
+const btn=(action,label,cls='',val='')=>`<button type="button" class="${cls}" data-act="${action}" data-val="${val}">${label}</button>`;
+const badge=(msg,style='')=>`<span class="pill ${style}">${msg}</span>`;
+const field=(key,value)=>`<span>${key}</span><span>${value}</span>`;
+const pairs=(...data)=>`<div class="data">${data.map(p=>field(...p)).join('')}</div>`;
+const tile=r=>`<span class="tile center ${r.icon}">${icon(r.icon)}</span>`;
+function card(r){
+ const ready=r.state==='待审批', flag=r.state==='需补件'||r.state==='暂停批准'||r.notice==='待核实';
+ const [tone,mark,note]=r.decision?[r.notice==='待核实'?'amber':'muted','mail',r.decision+' · 结果邮件'+r.notice]:[flag?'amber':ready?'green':'muted',flag?'warn':ready?(r.delta?'change':'check'):'time',r.note];
+ return btn('open',`<div class="row">
+   ${tile(r)}
+   <div class="grow"><div class="name">${r.name}</div><div class="sub">${r.by} &nbsp;·&nbsp; #${r.id}</div></div>
+   <div style="text-align:right">${r.amount?`<div class="cost">${amount(r)}</div>`:'<div class="muted" style="font-size:13px">金额待核实</div>'}<div class="sub">${r.time}</div></div>
+   </div><div class="row note"><span class="flex ${tone}">${icon(mark)}${note}</span><span class="muted">${icon('next')}</span></div>`,'card box',r.id);
+}
+function inbox(s){
+ const lists=[0,1,2].map(i=>s.rows.filter(r=>group(r)===i)),problem=s.rows.find(r=>r.notice==='待核实');
+ return btn('account',`<div class="id flex">设计部 &nbsp;·&nbsp; 负责人 林澄 ${icon('next')}</div><h2><b>${lists[0].length}</b>笔申请待处理</h2>${art}`,'hero')+
+ `<div class="filters">${['待处理','跟进中','已决定'].map((name,i)=>btn('tab',`${name} <small>${lists[i].length}</small>`,(s.tab===i?'active ':'')+'center',i)).join('')}</div>`+
+ (problem&&s.tab!==2?btn('open',`<div class="row amber"><span class="flex">${icon('warn')}#${problem.id} 结果邮件待核实</span>${icon('next')}</div>`,'box',problem.id):'')+
+ (lists[s.tab].map(card).join('')||`<div class="empty">${icon('check')}这个分组暂无申请</div>`)+
+ btn('account',icon('info')+'模拟身份与权限','more center');
+}
+function evidence(r){
+ const policy=r.icon==='layers'?'SW-2 · 须明确报价金额、计费周期及报价覆盖单席还是全部席位。':'EQ-2 · 报价须标明单价或整批总价，口径不清时须先补件。';
+ const letter=(title,body)=>`<div class="sub" style="margin-top:10px">${title}</div><div class="quote">${body}</div>`;
+ return letter('申请原文 · '+r.by,r.letters[0])+
+  (r.follow?letter('已发补件邮件 · 模拟',r.question):'')+
+  (r.letters[1]?letter('员工回信',r.letters[1]):'')+
+  letter('演示采购制度 v1.0 · 条款摘要',policy);
+}
+function details(s){
+ const r=s.view, unknown=r.notice==='待核实',follow=r.state==='等回复',missing=r.state==='需补件',hold=r.state==='暂停批准',checking=r.state==='审查中';
+ const id=`${r.by} &nbsp;·&nbsp; #${r.id} &nbsp;·&nbsp; 第 ${r.v} 版`;
+ const head=`<div class="box">
+  <div class="row"><div class="grow"><h2>${r.name}</h2><div class="sub">${id}</div></div>${badge(r.decision||r.state,r.decision==='已驳回'?'red':r.decision?'':missing||hold?'amber':follow||checking?'muted':'')}</div>
+  <div class="big">${r.amount?amount(r):'金额待核实'}<span>${r.amount?'预计总额':''}</span></div>
+  <div class="muted" style="font-size:13px">${r.formula}</div>
+  ${r.delta?`<div class="tip"><b class="flex">${icon('change')}${r.note}</b>${r.delta}</div>`:''}
+ </div>`;
+ const info=`<div class="box">
+ <h3 class="flex"><span class="green">${icon('spark')}</span>${checking?'审查进度':hold?'待人工处理':'AI 审查建议'}</h3>
+ <p>${r.insight}</p>${pairs(['业务用途',r.why],['申请规格',r.spec])}</div>
+ <details class="box"><summary class="row"><span class="flex">${icon('mail')}原文与制度</span>${icon('next')}</summary>${evidence(r)}</details>`;
+ if(r.decision)return `<div class="detail">
+ <div class="outcome">${r.decision==='已批准'?`<div class="green">${icon('check')}</div>`:`<div class="muted">${icon('check')}</div>`}
+ <h2>${r.decision}</h2><div class="sub">设计部 · 林澄已确认第 ${r.v} 版</div></div>
+ <div class="box"><div class="row"><b class="flex">${icon('mail')}结果邮件</b>${badge(unknown?'发送结果待核实':'已发送 · 模拟',unknown?'amber':'')}</div>
+ ${unknown?'<div class="tip amber">审批决定已保存。请到负责人网页核对发送记录，确认未送达后才可补发。</div>':''}
+ ${pairs(['收件人',r.mail],['发送记录','第 1 次 · 模拟'])}</div>${head}
+ <details class="box"><summary class="row">查看审批依据${icon('next')}</summary>${evidence(r)}</details></div>`;
+ const test=s.scene===1&&r.id===1042&&r.v===2?live(s).v===2?btn('change',icon('mail')+'模拟员工改成 8 席','more center green'):'<div class="tip amber" style="margin:0 0 11px">演示中 · 后台已改为 8 席，当前页面仍是旧版。试试批准。</div>':'';
+ return `<div class="detail">${test}${head}${info}<div class="sub" style="text-align:center">虚构申请 · 审查结果仅供演示</div></div>`;
+}
+function footer(s){
+ const r=s.view;
+ if(!r)return '';
+ if(r.decision)return (r.notice==='待核实'?btn('help','如何核实','btn secondary'):'')+btn('home','查看已决定','btn');
+ if(r.state==='暂停批准')return btn('help','查看处理方式','btn secondary');
+ if(r.state==='审查中')return btn('home','审查中，返回工作台','btn secondary');
+ if(r.state==='等回复')return btn('reply','模拟员工回信','btn');
+ return btn('reject','驳回','btn reject')+(r.state==='需补件'?btn('ask','预览补件邮件','btn'):btn('approve','批准并通知','btn'));
+}
+function welcome(){return `<div class="welcome"><span class="logo center">${icon('logo')}</span><h2>绑定负责人账号</h2><p>当前微信尚未关联负责人账号。绑定后可查看所在部门的采购申请。</p>
+ <div class="box"><h3>演示账号</h3>${pairs(['负责人','林澄'],['所属部门','设计部'])}</div>${btn('bind','模拟绑定并进入','btn full')}<p class="sub">本地演示，不读取微信信息。</p></div>`}
+function popup(s){
+ const r=s.view,a=s.modal;
+ if(!a)return '';
+ let title='',body='',actions='';
+ if(a==='account'){
+  title='当前身份';
+  body=`<p>林澄 · 设计部负责人</p><div class="tip">仅能查看本部门申请。切换到未绑定状态，可以体验首次进入时的身份确认。</div><div class="sub" style="margin-top:12px">这是本地演示，不会修改真实账号。</div>`;
+  actions=btn('unbind','体验未绑定状态','btn');
+ }else if(a==='conflict'){
+  const latest=live(s);
+  title='申请已更新，未提交';
+  body=`<p>员工更改了席位数，旧版不能审批。请查看最新申请后重新确认。</p>${pairs(['当前页面',`第 ${r.v} 版 · 5 席 · ${amount(r)}`],['最新申请',`第 ${latest.v} 版 · 8 席 · ${amount(latest)}`])}<div class="tip amber">全年费用增加 ¥4,320，未记录审批决定。</div>`;
+  actions=btn('refresh','查看新版申请','btn');
+ }else if(a==='help'){
+  title=r.notice?'核实结果邮件':'核对撤回请求';
+  body=r.notice?`<p>在负责人网页打开申请 #${r.id}，核对发送记录和收件情况，再记录核实依据。只有确认未送达后才能单独补发。</p><div class="tip">原审批决定保留，无需重新批准。</div>`:`<p>请在负责人网页按编号 #${r.id} 找到这笔申请，查看员工回信并核对撤回意图。</p><div class="tip">此处不自动撤回，也不提供批准操作。</div>`;
+  actions=btn('close','知道了','btn');
+ }else{
+  const ask=a==='ask',reject=a==='reject',word=ask?'发送补件邮件':reject?'驳回申请':'批准申请';
+  title='确认'+word;
+  body=`<p><b>${r.name}</b> &nbsp;·&nbsp; ${r.by}</p>`+pairs(['申请版本',`#${r.id} · 第 ${r.v} 版`],['预计总额',`<b>${amount(r)}</b>`],['收件人',r.mail])+
+  `<div class="sub">拟发送邮件</div><div class="quote">${ask?r.question:`您的采购申请 #${r.id}（${r.name}）已${reject?'驳回':'批准'}。`}</div><div class="sub" style="margin-top:12px">仅模拟操作，不会发出真实邮件。</div>`;
+  actions=btn('close','取消','btn secondary')+btn('confirm',ask?'确认发送补件':reject?'确认驳回并通知':'确认批准并通知','btn'+(reject?' danger':''));
+ }
+ return `<div class="mask"><section class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><button class="close center" data-act="close" aria-label="关闭">${icon('close')}</button><h2>${title}</h2>${body}<div class="row">${actions}</div></section></div>`;
+}
+
+function next(s,c){
+ const r=s.view;
+ if(!s.bound)return ['bind','模拟绑定负责人'];
+ if(s.modal==='conflict')return ['refresh','查看第 4 版申请'];
+ if(s.modal==='account'||s.modal==='help')return ['close','回到手机页面'];
+ if(s.modal)return ['confirm',s.modal==='ask'?'确认发送补件':s.modal==='reject'?'确认驳回并通知':live(s).v!==r.v?'尝试提交旧版审批':'确认批准并通知'];
+ if(!r)return ['open','打开申请 #'+c.id,c.id];
+ if(r.id!==c.id&&(group(r)===2||['审查中','暂停批准'].includes(r.state)))return ['home','返回工作台'];
+ if(r.decision)return ['again','再体验一次'];
+ if(r.id===1042&&live(s).v===2)return ['change','模拟员工改成 8 席'];
+ if(r.state==='需补件')return ['ask','预览补件邮件'];
+ if(r.state==='等回复')return ['reply','模拟员工回信'];
+ return ['approve',r.v===2?'按旧金额预览审批':'预览批准通知'];
+}
+function side(s){
+ const c=scenarios[s.scene],r=live(s),v=s.view;
+ const [action,label,val]=next(s,c);
+ let title=c.title,copy=c.text;
+ if(!s.bound){title='绑定后才能查看申请';copy='首次进入时，先将微信身份与现有负责人账号关联。此处可以模拟绑定设计部账号。'}
+ else if(v&&v.id!==c.id){
+  title=v.name+' · '+(v.decision||v.state);
+  copy=v.decision?'审批决定已记录，结果邮件'+v.notice+'。你可以返回工作台继续查看其他申请。':v.insight;
+ }
+ else if(s.modal==='conflict'){title='这次审批没有生效';copy='如果自动替负责人批准新版本，就会多批 ¥4,320。请加载最新申请，核对后重新确认。'}
+ else if(v&&v.id===c.id&&v.decision){title=v.decision+(v.notice==='待核实'?'，结果邮件待核实':'，结果邮件已模拟发送');copy=v.notice==='待核实'?'决定和通知分开记录。无需重新审批，前往网页核对发信结果后再决定是否补发。':'工作台的“已决定”里保留这次结果。你也可以切换其他场景，体验审批中的例外情况。'}
+ else if(v&&v.id===c.id&&s.scene===1&&r.v===4){
+  title=v.v===2?'后台已改为 8 席':'请重新核对新增费用';
+  copy=v.v===2?'当前手机仍显示 ¥7,200，后台是 ¥11,520。尝试批准旧版，观察系统如何处理这次提交。':'已更新为第 4 版，全年费用增加 ¥4,320。负责人需要重新确认这笔费用。';
+ }
+ else if(v&&v.id===1041&&c.id===1041&&v.follow){
+  title=v.v===2?'等待员工明确报价':'单价已确认，可以审批';
+  copy=v.v===2?'员工收到了补件问题。下一步模拟他回复“每台 1,200.55 元”，同时完成新一轮审查。':'两台显示器合计 ¥2,401.10。打开“原文与制度”可以对照补件问题和员工回复。';
+ }
+ $('tabs').innerHTML=scenarios.map((c,i)=>btn('scenario',c.name,i===s.scene?'active':'',i)).join('');
+ $('steps').innerHTML=`<section class="guidebox"><h2>${title}</h2><p>${copy}</p>`+
+ btn(action,`<span class="flex">${label}</span>${icon(action==='again'?'refresh':'arrow')}`,'btn full',val)+`</section>`;
+ const datum=(key,x,cls='')=>`<div class="datum"><span>${key}</span><b class="${cls}">${x}</b></div>`;
+ const desc=item=>`第 ${item.v} 版 · ${amount(item)}`;
+ $('progress').innerHTML=`<div class="row statusbar"><div class="label">模拟记录 ${s.bound?' &nbsp;#'+r.id:''}</div>${btn('again',icon('refresh')+'重来本场景','flex')}</div>`+
+ (s.bound?`<div class="live">${datum('手机当前页面',v?desc(v):'工作台')}${datum('后台最新申请',desc(r),v&&v.v!==r.v?'amber':'')}${datum('审批进度',r.decision||r.state,r.decision?'green':'')}${datum('结果邮件',r.notice||'尚未生成',r.notice==='待核实'?'amber':'')}</div>`:'')+
+ `<div class="hint flex">${icon('info')}<span>${s.log}</span></div>`;
+}
+function draw(s,old,a){
+ const r=s.view;
+ $('nav').innerHTML=(r?`<button class="back center" aria-label="返回工作台" data-act="home">${icon('back')}</button>`:'')+
+ (!s.bound?'身份确认':!r?'采购审批':r.decision?'审批结果':'申请详情')+
+ `<div class="capsule center" aria-hidden="true">${icon('more')}<i></i>${icon('ring')}</div>`;
+ if(!old||old.view!==s.view||s.tab!==old.tab||old.bound!==s.bound||['change','reset','again','scenario','refresh','home','open'].includes(a)){
+  $('content').innerHTML=!s.bound?welcome():r?details(s):inbox(s);
+  $('content').scrollTop=0;
+  $('foot').innerHTML=footer(s);
+ }
+ $('overlay').innerHTML=popup(s);
+ for(const id of ['nav','content','foot'])$(id).inert=!!s.modal;
+ side(s);
+ if(s.modal)$('overlay').querySelector('.close').focus({preventScroll:true});
+}
+function showGuide(open){
+ guideOpen=open;
+ $('guide').classList.toggle('open',open);
+ document.querySelector('.phone').inert=open;
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');
+ if(e.target.classList.contains('mask'))return $('overlay').querySelector('.close').click();
+ if(e.target===$('guide'))return showGuide(false);
+ if(!el)return;
+ const {act:a,val}=el.dataset;
+ if(a==='guide'||a==='hide')return showGuide(a==='guide');
+ if(guideOpen)showGuide(false);
+ const old=state;
+ state=act(old,a,val);
+ if(a==='scenario'&&innerWidth<=860)state=act(state,'open',scenarios[state.scene].id);
+ $('openGuide').innerHTML=(state.scene?scenarios[state.scene].name:'演示场景')+icon('next');
+ draw(state,old,a);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(guideOpen)showGuide(false);
+ else if(state.modal)$('overlay').querySelector('.close').click();
+ else if(state.view)$('nav').querySelector('.back').click();
+});
+window.addEventListener('resize',()=>{if(innerWidth>860&&guideOpen)showGuide(false)});
+draw(state);
+
+</script>
+</body>
+</html>
